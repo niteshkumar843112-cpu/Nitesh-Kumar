@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII, privacy toggles, notification preferences, and blocked UIDs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "User display name shown in chats." },
+        "about": { "type": "string", "description": "Short bio/status line." },
+        "phoneNumber": { "type": "string", "description": "Indian mobile number (+91...) entered by the user." },
+        "email": { "type": "string", "description": "Google account email." },
+        "photoUri": { "type": "string", "description": "Optional local photo URI reference." },
+        "lastSeenVisibility": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "NOBODY"] },
+        "profilePhotoVisibility": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "NOBODY"] },
+        "readReceipts": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "twoStepEnabled": { "type": "boolean" },
+        "blockedUids": { "type": "array", "description": "Bounded list of blocked user UIDs (max 100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client submits FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "about", "lastSeenVisibility", "profilePhotoVisibility", "readReceipts", "notificationsEnabled", "twoStepEnabled", "blockedUids", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Non-PII public profile card discoverable by signed-in users for search and chat creation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "about": { "type": "string" },
+        "photoInitials": { "type": "string" },
+        "discoverable": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "about", "photoInitials", "discoverable", "online", "createdAt", "updatedAt"]
+    },
+    "ContactEntry": {
+      "title": "ContactEntry",
+      "description": "User-saved contact entry scoped strictly under the owner's UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contactUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "about": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "phoneNumber", "about", "createdAt", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Personal or group conversation document with bounded memberUids.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "chatType": { "type": "string", "enum": ["DIRECT", "GROUP"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "memberUids": { "type": "array", "description": "Bounded list of member UIDs (max 50)." },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "PHOTO", "VIDEO", "DOCUMENT", "VOICE", "CALL"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "chatType", "title", "memberUids", "lastMessage", "lastSenderId", "lastMessageType", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message inside a chat with denormalized memberUids for fast secure rule evaluation.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "messageType": { "type": "string", "enum": ["TEXT", "PHOTO", "VIDEO", "DOCUMENT", "VOICE", "CALL"] },
+        "text": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "attachmentMeta": { "type": "string" },
+        "localUri": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "replyToText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "senderName", "memberUids", "messageType", "text", "durationSec", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "User status/story update shared with signed-in users.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "caption": { "type": "string" },
+        "accentTheme": { "type": "string", "enum": ["EMERALD", "SAFFRON", "PEACOCK", "SUNSET"] },
+        "storyType": { "type": "string", "enum": ["TEXT", "PHOTO"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "viewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "caption", "accentTheme", "storyType", "visibility", "viewerUids", "createdAt"]
+    },
+    "CallLog": {
+      "title": "CallLog",
+      "description": "Owner-scoped audio or video call record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "peerId": { "type": "string" },
+        "peerName": { "type": "string" },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO"] },
+        "direction": { "type": "string", "enum": ["OUTGOING", "INCOMING", "MISSED"] },
+        "durationSec": { "type": "integer" },
+        "status": { "type": "string", "enum": ["RINGING", "COMPLETED", "MISSED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "peerId", "peerName", "callType", "direction", "durationSec", "status", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User safety report reviewed by administrators.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reportedUserName": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reportedUserName", "reason", "details", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and privacy/notification settings."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactEntry" },
+      "description": "Owner-scoped saved contacts."
+    },
+    "/users/{userId}/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallLog" },
+      "description": "Owner-scoped audio and video call logs."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public non-PII user directory cards for search and chat creation."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Personal and group chat metadata."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside personal and group chats."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Status and story updates."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Safety reports for admin review."
+    }
+  }
+}

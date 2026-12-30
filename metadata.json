@@ -1,0 +1,6 @@
+{
+  "name": "WhatsApp 2.0 Indian",
+  "description": "An Indian messaging app with real-time personal and group chats, voice notes, stories, calls, contacts, privacy controls, and admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
